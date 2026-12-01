@@ -12,12 +12,12 @@ A console sample for [`AWS.Speech.MEAI`](../../src/AWS.Speech.MEAI/README.md). I
 ## Run
 
 ```bash
-dotnet run -- input.wav reply.wav --model anthropic.claude-3-5-haiku-20241022-v1:0
+dotnet run -- input.wav reply.wav --model us.anthropic.claude-haiku-5-5
 ```
 
 Options:
 
-- `--model <id>`: the Bedrock model for the reasoning step. Defaults to `anthropic.claude-3-5-haiku-20241022-v1:0`.
+- `--model <id>`: the Bedrock model for the reasoning step. Defaults to `us.anthropic.claude-haiku-5-5`.
 - `--instructions "<prompt>"`: an optional system prompt, for example `"You are a clinic intake assistant."`.
 
 The sample writes the assistant's spoken reply to the output path as a 16 kHz mono PCM WAV file.

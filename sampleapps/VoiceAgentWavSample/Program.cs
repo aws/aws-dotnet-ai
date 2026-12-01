@@ -24,7 +24,9 @@ if (args.Length < 2)
 
 string inputPath = args[0];
 string outputPath = args[1];
-string modelId = GetOption("--model") ?? "anthropic.claude-3-5-haiku-20241022-v1:0";
+// A current Claude Haiku model, served via a US cross-region inference profile (the "us." prefix).
+// Pass --model to use a different model or an inference profile for another region.
+string modelId = GetOption("--model") ?? "us.anthropic.claude-haiku-5-5";
 string? instructions = GetOption("--instructions");
 
 var (inputPcm, inputSampleRate) = Wav.ReadPcm(inputPath);
@@ -60,6 +62,13 @@ await foreach (var update in agent.RunAsync(microphone))
         case VoiceAgentUpdateKind.TurnComplete:
             Console.WriteLine();
             break;
+    }
+
+    // This sample feeds a single finite utterance, so stop once the turn completes rather than
+    // draining until Amazon Transcribe's idle-input timeout ends the stream and faults the run.
+    if (update.Kind == VoiceAgentUpdateKind.TurnComplete)
+    {
+        break;
     }
 }
 

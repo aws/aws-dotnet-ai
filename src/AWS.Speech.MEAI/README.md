@@ -26,7 +26,7 @@ using AWS.Speech.MEAI;
 
 // Default AWS credential + region chain. Defaults: Transcribe en-US 16 kHz PCM in,
 // Polly "Matthew" Neural 16 kHz PCM out, barge-in on. Just pick a Bedrock model to reason with.
-await using var agent = VoiceAgent.Create(o => o.ModelId = "anthropic.claude-3-5-haiku-20241022-v1:0");
+await using var agent = VoiceAgent.Create(o => o.ModelId = "us.anthropic.claude-haiku-5-5");
 
 // microphonePcmStream and speaker are your own audio I/O — the package never accesses mic/speaker hardware.
 await foreach (var update in agent.RunAsync(microphonePcmStream))   // 16 kHz mono 16-bit PCM in
@@ -79,7 +79,7 @@ await foreach (var update in agent.RunAsync(microphonePcmStream))
 ```csharp
 builder.Services.AddVoiceAgent(o =>
 {
-    o.ModelId       = "anthropic.claude-3-5-haiku-20241022-v1:0";
+    o.ModelId       = "us.anthropic.claude-haiku-5-5";
     o.Instructions  = "You are a clinic intake assistant.";
     o.EnableBargeIn = true;
 });

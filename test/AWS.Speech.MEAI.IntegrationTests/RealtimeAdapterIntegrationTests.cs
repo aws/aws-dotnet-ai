@@ -24,7 +24,7 @@ public class RealtimeAdapterIntegrationTests
 {
     private static string ModelId =>
         Environment.GetEnvironmentVariable("SPEECH_MEAI_TEST_MODEL_ID")
-        ?? "us.anthropic.claude-haiku-4-5-20251001-v1:0";
+        ?? "us.anthropic.claude-haiku-5-5";
 
     [Fact]
     [Trait("IntegrationTest", "Speech")]

@@ -29,17 +29,39 @@ internal static class ClauseChunker
         {
             switch (buffer[i])
             {
-                case '.':
                 case '?':
                 case '!':
-                case ',':
                 case ';':
-                case ':':
                 case '\n':
+                    // Sentence/clause terminators are always boundaries.
                     return i + 1;
+                case '.':
+                case ',':
+                case ':':
+                    // Only a boundary when NOT inside a token: the punctuation must be followed by
+                    // whitespace or a closing quote/bracket. This keeps numbers (2,000 / 3.14 / 3:30),
+                    // currency ($1,234.56), abbreviations/acronyms (U.S., i.e.) and URLs/emails
+                    // (example.com, a@b.com) intact, while still flushing genuine clause and sentence
+                    // boundaries, which carry a trailing space. When the terminator is the last char
+                    // buffered so far we wait for the next character rather than risk splitting a token
+                    // mid-stream; VoiceAgentPipeline flushes any remaining tail at end of turn.
+                    if (i + 1 < buffer.Length && IsBoundaryFollower(buffer[i + 1]))
+                    {
+                        return i + 1;
+                    }
+
+                    break;
             }
         }
         return 0;
     }
+
+    /// <summary>
+    /// A <c>.</c>, <c>,</c>, or <c>:</c> is a real clause boundary only when the next character ends the
+    /// token: whitespace, or a closing quote/bracket. Otherwise the punctuation is inside a token
+    /// (number, abbreviation, URL) and must not trigger a flush.
+    /// </summary>
+    private static bool IsBoundaryFollower(char c) =>
+        char.IsWhiteSpace(c) || c is '"' or '\'' or ')' or ']' or '}';
 }
 #endif

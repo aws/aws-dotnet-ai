@@ -231,12 +231,22 @@ internal static class VoiceAgentPipeline
         ITextToSpeechClient tts, string clause, VoiceAgentOptions options,
         ChannelWriter<VoiceAgentUpdate> output, string? responseId, CancellationToken token)
     {
+        // Strip emoji/pictographic glyphs so the TTS engine does not vocalize them as names (for example,
+        // Amazon Polly reads an emoji aloud as "... emoji"). Only the spoken text is affected; the
+        // AssistantText updates already emitted to the caller keep the original reply, and the standalone
+        // speech clients are left untouched.
+        var speakable = SpeechTextSanitizer.StripNonSpeakable(clause);
+        if (speakable.Length == 0)
+        {
+            return;
+        }
+
         var ttsOptions = new TextToSpeechOptions
         {
             VoiceId = options.Voice.Value,
         };
 
-        await foreach (var update in tts.GetStreamingAudioAsync(clause, ttsOptions, token).ConfigureAwait(false))
+        await foreach (var update in tts.GetStreamingAudioAsync(speakable, ttsOptions, token).ConfigureAwait(false))
         {
             foreach (var content in update.Contents.OfType<DataContent>())
             {

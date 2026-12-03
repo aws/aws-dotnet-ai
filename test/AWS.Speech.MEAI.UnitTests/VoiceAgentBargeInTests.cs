@@ -93,6 +93,44 @@ public class VoiceAgentBargeInTests
         Assert.Equal(1, chat.CallCount);   // the ignored partial never started a second turn
     }
 
+    [Fact]
+    [Trait("UnitTest", "Speech")]
+    public async Task RunAsync_BargeIn_WrappedProviderCancellation_RoutesToCancelled_NotFault()
+    {
+        // Repro for the barge-in crash (LA-2): a streaming provider (e.g. Amazon Bedrock's event-stream wrapper)
+        // surfaces a cancelled per-turn token as a PROVIDER exception that *wraps* an OperationCanceledException,
+        // not a bare one. The pipeline must recognize the wrapped cancellation and route to Cancelled instead of
+        // faulting the whole RunAsync loop. Same barge-in setup as the first test, but the chat throws a wrapped
+        // cancellation when interrupted.
+        var gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var stt = new GatedStt(gate);
+        var chat = new WrappedCancellationChat();
+        var tts = new EchoTts();
+
+        var agent = new VoiceAgent(stt, chat, tts, new VoiceAgentOptions { EnableBargeIn = true });
+        using var mic = new MemoryStream(new byte[] { 0 });
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+
+        var updates = new List<VoiceAgentUpdate>();
+        bool released = false;
+        await foreach (var update in agent.RunAsync(mic, timeout.Token))
+        {
+            updates.Add(update);
+            if (!released && update.Kind == VoiceAgentUpdateKind.TurnStarted)
+            {
+                released = true;
+                gate.SetResult();   // let the interrupting partial flow
+            }
+        }
+
+        // The wrapped cancellation must be treated as a barge-in, not a fault: a Cancelled update is emitted and
+        // the loop survives to drive turn 2 to completion. Pre-fix, the wrapped exception escapes the bare-OCE
+        // catch and faults RunAsync, so the await foreach above throws instead of reaching these assertions.
+        Assert.Contains(updates, u => u.Kind == VoiceAgentUpdateKind.Cancelled);
+        Assert.Equal(2, chat.CallCount);
+        Assert.Contains(updates, u => u.Kind == VoiceAgentUpdateKind.TurnComplete);
+    }
+
     // ---- test doubles ----
 
     private sealed class GatedStt : ISpeechToTextClient
@@ -173,6 +211,47 @@ public class VoiceAgentBargeInTests
                 yield return new ChatResponseUpdate(ChatRole.Assistant, "Working on it. ");
                 // Block until the turn's token is cancelled by barge-in.
                 await Task.Delay(Timeout.Infinite, cancellationToken).ConfigureAwait(false);
+                yield break;
+            }
+
+            yield return new ChatResponseUpdate(ChatRole.Assistant, "Second answer.");
+            await Task.Yield();
+        }
+
+        public object? GetService(System.Type serviceType, object? serviceKey = null) =>
+            serviceType.IsInstanceOfType(this) ? this : null;
+
+        public void Dispose() { }
+    }
+
+    private sealed class WrappedCancellationChat : IChatClient
+    {
+        public int CallCount { get; private set; }
+
+        public Task<ChatResponse> GetResponseAsync(IEnumerable<ChatMessage> m, ChatOptions? o, CancellationToken ct) =>
+            throw new NotImplementedException();
+
+        public async IAsyncEnumerable<ChatResponseUpdate> GetStreamingResponseAsync(
+            IEnumerable<ChatMessage> messages, ChatOptions? options,
+            [EnumeratorCancellation] CancellationToken cancellationToken)
+        {
+            CallCount++;
+            if (CallCount == 1)
+            {
+                // Park the turn INSIDE the chat's MoveNextAsync with no prior delta, so there is no turn-token-
+                // gated output/TTS await that could surface the cancellation as a bare OCE first. When barge-in
+                // cancels the per-turn token, surface it the way a streaming provider SDK does: WRAPPED in a
+                // provider exception (stand-in InvalidOperationException, message "Error.") around the
+                // OperationCanceledException — NOT a bare OCE. This is the exact shape that faults the loop (LA-2).
+                try
+                {
+                    await Task.Delay(Timeout.Infinite, cancellationToken).ConfigureAwait(false);
+                }
+                catch (OperationCanceledException ex)
+                {
+                    throw new InvalidOperationException("Error.", ex);
+                }
+
                 yield break;
             }
 

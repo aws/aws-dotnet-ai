@@ -275,6 +275,14 @@ internal static class VoiceAgentPipeline
             {
                 cancelled = true;
             }
+            catch (Exception ex) when (turnToken.IsCancellationRequested && !loopToken.IsCancellationRequested && IsCancellation(ex))
+            {
+                // A streaming provider may surface a cancelled per-turn token WRAPPED in a provider-specific
+                // exception (for example Amazon Bedrock's event-stream wrapper over a TaskCanceledException)
+                // rather than a bare OperationCanceledException. Unwrap and treat a wrapped cancellation as the
+                // barge-in interrupt, so a talk-over routes to Cancelled instead of faulting the whole loop.
+                cancelled = true;
+            }
             finally
             {
                 lock (_turnLock)
@@ -340,6 +348,22 @@ internal static class VoiceAgentPipeline
             {
                 return first ?? ex;
             }
+        }
+
+        // True when the exception is, or wraps, an OperationCanceledException (TaskCanceledException derives
+        // from it). Lets a provider that reports cancellation wrapped in its own exception type still be
+        // recognized as a barge-in cancel rather than a fault.
+        private static bool IsCancellation(Exception exception)
+        {
+            for (Exception? e = exception; e is not null; e = e.InnerException)
+            {
+                if (e is OperationCanceledException)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
     }
 }

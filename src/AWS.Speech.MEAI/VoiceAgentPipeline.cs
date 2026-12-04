@@ -203,6 +203,7 @@ internal static class VoiceAgentPipeline
             var turnToken = turnCts.Token;
 
             var accumulated = new StringBuilder();
+            var updates = new List<ChatResponseUpdate>();
             string? responseId = null;
             UsageDetails? lastUsage = null;
             bool cancelled = false;
@@ -217,6 +218,10 @@ internal static class VoiceAgentPipeline
 
                 await foreach (var chunk in _chat.GetStreamingResponseAsync(history, chatOptions, turnToken).ConfigureAwait(false))
                 {
+                    // Keep every update (including tool-call / tool-result chunks that carry no text) so the
+                    // full assistant turn can be reconstructed into history below. Text-only accumulation drives
+                    // the caller-facing AssistantText stream and TTS; it is not enough for conversation state.
+                    updates.Add(chunk);
                     responseId ??= chunk.ResponseId;
                     foreach (var usage in chunk.Contents.OfType<UsageContent>())
                     {
@@ -265,7 +270,12 @@ internal static class VoiceAgentPipeline
                 }
                 else
                 {
-                    history.Add(new ChatMessage(ChatRole.Assistant, accumulated.ToString()));
+                    // Persist the FULL assistant turn, not just the text. When the caller composes function
+                    // invocation, the streamed response also carries the model's function call(s) and the
+                    // executed tool result(s); reconstructing the complete messages keeps them in history so
+                    // the next turn's model sees the tool already ran. Persisting text alone drops that record
+                    // and lets the model re-invoke the same tool on every follow-up turn.
+                    history.AddRange(updates.ToChatResponse().Messages);
                     await output.WriteAsync(
                         new VoiceAgentUpdate { Kind = VoiceAgentUpdateKind.TurnComplete, Usage = lastUsage, ResponseId = responseId },
                         loopToken).ConfigureAwait(false);

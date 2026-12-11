@@ -1,5 +1,11 @@
 version: 0.2
 
+env:
+  variables:
+    # dotnet test keeps its test session files in a private directory under /run/user/<uid>, which doesn't
+    # exist in the build container, and warns on every test run. Point it at /tmp instead.
+    VSTEST_ARTIFACTS_BASE_DIRECTORY: /tmp
+
 phases:
   install:
     runtime-versions:
@@ -7,8 +13,9 @@ phases:
     commands:
       # Find and delete the global.json files that were added by CodeBuild. This causes issues when multiple SDKs are installed.
       - find / -type f -name 'global.json' -delete
-      # Install the latest .NET 10 SDK manually.
+      # Install the latest .NET 10 and .NET 11 SDKs manually.
       - curl -sSL https://dot.net/v1/dotnet-install.sh | bash /dev/stdin --channel 10.0
+      - curl -sSL https://dot.net/v1/dotnet-install.sh | bash /dev/stdin --channel 11.0
 
   build:
     commands:

@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
-        <TargetFrameworks>net472;netstandard2.0;net8.0</TargetFrameworks>
+        <TargetFrameworks>net472;netstandard2.0;net8.0;net10.0;net11.0</TargetFrameworks>
         <Nullable>enable</Nullable>
         <LangVersion>Latest</LangVersion>
         <Version>1.1.3</Version>
@@ -34,9 +34,14 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <PackageReference Include="AWSSDK.BedrockRuntime" Version="4.0.17.5" />
+        <PackageReference Include="AWSSDK.BedrockRuntime" Version="4.1.1.4" />
         <PackageReference Include="Microsoft.Extensions.AI.Abstractions" Version="10.8.3" />
-        <PackageReference Include="Microsoft.SourceLink.GitHub" Version="10.0.300" PrivateAssets="All" />
+        <PackageReference Include="Microsoft.SourceLink.GitHub" Version="11.0.101" PrivateAssets="All" />
+    </ItemGroup>
+
+    <!-- System.Text.Json is part of the framework on net10.0 and later. On the older targets it comes in through Microsoft.Extensions.AI.Abstractions, which allows a version with a known vulnerability. -->
+    <ItemGroup Condition="!$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net10.0'))">
+        <PackageReference Include="System.Text.Json" Version="10.0.16" />
     </ItemGroup>
 
     <!-- Reference assemblies so net472 compiles on Linux CI (CodeBuild has .NET only). -->

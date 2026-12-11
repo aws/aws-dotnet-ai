@@ -1,0 +1,38 @@
+{
+  "Projects": [
+    {
+      "Name": "AWS.AgentCore.Hosting",
+      "Type": "Minor",
+      "ChangelogMessages": [
+        "Updated the AWS SDK for .NET dependencies to version 4.1",
+        "Updated dependencies to address known vulnerabilities"
+      ]
+    },
+    {
+      "Name": "AWS.AgentCore.Testing",
+      "Type": "Minor",
+      "ChangelogMessages": [
+        "Updated the AWS SDK for .NET dependencies to version 4.1",
+        "Updated dependencies to address known vulnerabilities"
+      ]
+    },
+    {
+      "Name": "AWS.Bedrock.MEAI",
+      "Type": "Minor",
+      "ChangelogMessages": [
+        "Updated the AWS SDK for .NET dependencies to version 4.1",
+        "Added the net10.0 and net11.0 target frameworks",
+        "Updated dependencies to address known vulnerabilities"
+      ]
+    },
+    {
+      "Name": "AWS.Bedrock.MAG",
+      "Type": "Minor",
+      "ChangelogMessages": [
+        "Updated the AWS SDK for .NET dependencies to version 4.1",
+        "Added the net10.0 and net11.0 target frameworks",
+        "Updated dependencies to address known vulnerabilities"
+      ]
+    }
+  ]
+}

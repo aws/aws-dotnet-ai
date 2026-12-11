@@ -14,7 +14,7 @@ AWS backends for [Microsoft's Agent Governance Toolkit](https://github.com/micro
 dotnet add package AWS.Bedrock.MAG
 ```
 
-Targets net8.0. Requires `Microsoft.AgentGovernance` 5.0.0.
+Targets net8.0, net10.0 and net11.0. Requires `Microsoft.AgentGovernance` 5.0.0.
 
 ## Use it
 

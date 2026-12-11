@@ -37,7 +37,9 @@ public static class DockerHelper
 
             Console.WriteLine($"[Docker] Building {sampleAppName} via dotnet publish /t:PublishContainer");
 
-            await RunProcessAsync("dotnet", $"publish {projectPath} -r linux-arm64 -c Release " +
+            // dotnet test makes MSBuild start its worker nodes with our redirected output streams. With build servers
+            // enabled those nodes stay alive for 15 minutes after the publish, and RunProcessAsync waits for the streams to close.
+            await RunProcessAsync("dotnet", $"publish {projectPath} -r linux-arm64 -c Release --disable-build-servers " +
                 $"/t:PublishContainer " +
                 $"/p:ContainerImageName={imageTag} " +
                 $"/p:ContainerImageTag=latest " +

@@ -10,6 +10,7 @@ using System.Text.Json.Serialization;
 using System.Text.Json.Serialization.Metadata;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Microsoft.AspNetCore.Builder;
 
@@ -145,6 +146,7 @@ public static class AgentCoreEndpointExtensions
             }
 
             var context = AgentCoreRuntimeContext.FromHttpContext(httpContext);
+            httpContext.RequestServices.GetService<SnapshotRestoreGuard>()?.OnInvocation(context.SessionId);
             AgentCoreRuntimeContextProvider.CurrentContext = context;
             using var activity = AgentCoreActivitySource.StartInvocation(context.SessionId);
             var stopwatch = Stopwatch.StartNew();
@@ -235,6 +237,7 @@ public static class AgentCoreEndpointExtensions
             }
 
             var context = AgentCoreRuntimeContext.FromHttpContext(httpContext);
+            httpContext.RequestServices.GetService<SnapshotRestoreGuard>()?.OnInvocation(context.SessionId);
             AgentCoreRuntimeContextProvider.CurrentContext = context;
 
             using var activity = AgentCoreActivitySource.StartInvocation(context.SessionId);
@@ -318,6 +321,7 @@ public static class AgentCoreEndpointExtensions
             }
 
             var context = AgentCoreRuntimeContext.FromHttpContext(httpContext);
+            httpContext.RequestServices.GetService<SnapshotRestoreGuard>()?.OnInvocation(context.SessionId);
             AgentCoreRuntimeContextProvider.CurrentContext = context;
 
             using var activity = AgentCoreActivitySource.StartInvocation(context.SessionId);
@@ -383,6 +387,7 @@ public static class AgentCoreEndpointExtensions
             }
 
             var context = AgentCoreRuntimeContext.FromHttpContext(httpContext);
+            httpContext.RequestServices.GetService<SnapshotRestoreGuard>()?.OnInvocation(context.SessionId);
             AgentCoreRuntimeContextProvider.CurrentContext = context;
 
             using var activity = AgentCoreActivitySource.StartInvocation(context.SessionId);
@@ -464,6 +469,7 @@ public static class AgentCoreEndpointExtensions
             }
 
             var context = AgentCoreRuntimeContext.FromHttpContext(httpContext);
+            httpContext.RequestServices.GetService<SnapshotRestoreGuard>()?.OnInvocation(context.SessionId);
             AgentCoreRuntimeContextProvider.CurrentContext = context;
 
             using var activity = AgentCoreActivitySource.StartInvocation(context.SessionId);

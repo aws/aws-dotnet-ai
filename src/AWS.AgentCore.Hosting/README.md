@@ -199,6 +199,20 @@ app.MapAgentCore<PromptRequest>(
     AppJsonContext.Default);
 ```
 
+## Sessions restored from a snapshot (AgentCore Runtime V2)
+
+On platform version V2, AgentCore Runtime starts the agent once, takes a snapshot of its memory, and restores that snapshot for every session. Anything the process created before the snapshot is shared by all sessions, including the state of random number generators.
+
+`AddAgentCore()` protects the following:
+
+- **OpenSSL random state.** On Linux, `RandomNumberGenerator` and TLS use OpenSSL's in-process generator. The first invocation of each session reseeds it.
+- **Trace ids.** `Activity.TraceIdGenerator` is set to a generator backed by operating system randomness, unless the application already set one.
+
+Not covered, so create these inside your request handler instead of at startup:
+
+- A `Random` instance created before the snapshot repeats the same sequence in every session.
+- Span ids. `Activity` offers no way to replace its span id generator.
+
 ## Observability
 
 OpenTelemetry instrumentation is built into the package and works in two modes — pick the one that matches how your application configures OpenTelemetry:

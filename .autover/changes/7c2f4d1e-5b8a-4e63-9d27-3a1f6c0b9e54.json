@@ -1,0 +1,11 @@
+{
+  "Projects": [
+    {
+      "Name": "AWS.AgentCore.Hosting",
+      "Type": "Patch",
+      "ChangelogMessages": [
+        "Stop sessions restored from an AgentCore Runtime V2 snapshot from repeating random values: reseed OpenSSL's random state on the first invocation of each session and generate trace ids from operating system randomness"
+      ]
+    }
+  ]
+}

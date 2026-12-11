@@ -106,6 +106,11 @@ public static class AgentCoreBuilderExtensions
         // including those the user registers independently.
         UserAgentTelemetry.Initialize();
 
+        // AgentCore Runtime V2 restores each session from a snapshot of this process. Keep trace ids
+        // and OpenSSL's random state from repeating across the sessions restored from one snapshot.
+        SnapshotSafeTraceIdGenerator.InstallIfUnset();
+        builder.Services.TryAddSingleton(_ => new SnapshotRestoreGuard());
+
         // Only set the port explicitly if ASPNETCORE_URLS is not already configured
         // (e.g., by Aspire or another orchestrator) AND we're not running under Aspire's
         // managed mode. In production on AgentCore Runtime, neither will be set, so we

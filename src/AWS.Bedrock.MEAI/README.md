@@ -81,7 +81,7 @@ Microsoft.Extensions.AI abstractions. Suppress `MEAI001` to use them.
 
 ## Supported target frameworks
 
-`net472`, `netstandard2.0`, and `net8.0`. The realtime (`IRealtimeClient`) APIs require `net8.0`
+`net472`, `netstandard2.0`, `net8.0`, `net10.0`, and `net11.0`. The realtime (`IRealtimeClient`) APIs require `net8.0`
 or later.
 
 ## Getting help

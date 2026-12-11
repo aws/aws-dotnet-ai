@@ -7,8 +7,8 @@
           execute natively (Amazon Linux CI cannot run net472 without Mono). The aws-dotnet-ai
           pipeline runs this project on a Windows testing target so the net472 tests are covered.
         -->
-        <TargetFrameworks>net8.0</TargetFrameworks>
-        <TargetFrameworks Condition="'$(OS)' == 'Windows_NT'">net472;net8.0</TargetFrameworks>
+        <TargetFrameworks>net8.0;net10.0;net11.0</TargetFrameworks>
+        <TargetFrameworks Condition="'$(OS)' == 'Windows_NT'">net472;net8.0;net10.0;net11.0</TargetFrameworks>
         <Nullable>enable</Nullable>
         <LangVersion>Latest</LangVersion>
         <IsPackable>false</IsPackable>

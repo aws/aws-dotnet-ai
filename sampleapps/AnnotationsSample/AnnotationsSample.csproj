@@ -13,7 +13,7 @@
                           OutputItemType="Analyzer"
                           ReferenceOutputAssembly="false" />
         <ProjectReference Include="..\ServiceDefaults\ServiceDefaults.csproj" />
-        <PackageReference Include="AWSSDK.S3" Version="4.0.14" />
+        <PackageReference Include="AWSSDK.S3" Version="4.1.4.3" />
     </ItemGroup>
 
 </Project>

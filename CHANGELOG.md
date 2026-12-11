@@ -1,3 +1,20 @@
+## Release 2026-12-11
+
+### AWS.AgentCore.Hosting (1.2.0)
+* Updated the AWS SDK for .NET dependencies to version 4.1
+* Updated dependencies to address known vulnerabilities
+### AWS.AgentCore.Testing (1.1.0)
+* Updated the AWS SDK for .NET dependencies to version 4.1
+* Updated dependencies to address known vulnerabilities
+### AWS.Bedrock.MEAI (1.2.0)
+* Updated the AWS SDK for .NET dependencies to version 4.1
+* Added the net10.0 and net11.0 target frameworks
+* Updated dependencies to address known vulnerabilities
+### AWS.Bedrock.MAG (0.3.0-preview)
+* Updated the AWS SDK for .NET dependencies to version 4.1
+* Added the net10.0 and net11.0 target frameworks
+* Updated dependencies to address known vulnerabilities
+
 ## Release 2026-10-30
 
 ### AWS.Bedrock.MAG (0.2.0-preview)
